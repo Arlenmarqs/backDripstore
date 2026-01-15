@@ -3,6 +3,7 @@ import express from "express"
 import dotenv from "dotenv"
 import pkg from 'pg'
 import bodyParser from 'body-parser'
+import statusRoutes from "./routes/statusRoutes.js"
 
 dotenv.config()
 const app = express() 
@@ -14,16 +15,8 @@ const db = new Pool ({
     connectionString:process.env.DATABASE_URL
 })
 
-
-app.get("/status", async (req,res) => {
-    try {
-        const data = await db.query("SELECT * FROM status")
-        res.status(200).send(data.rows)
-    } catch (error) {
-        res.status(500).send(error)
-    }
-})
-
+app.use("/status", statusRoutes);
+app.use(express.json());
 
 app.listen(3000,()=> {
     console.log(`Aplicação rodando na porta ${3000}`);
